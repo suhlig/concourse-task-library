@@ -1,4 +1,4 @@
-ARG base_image=python:alpine
+ARG base_image=python:3.14-alpine
 FROM ${base_image}
 RUN apk add \
         build-base \

@@ -25,17 +25,6 @@ jobs:
           BUILD_ARG_VERSION: ((.:package-info.version))
           IMAGE_ARG_base_image: base-image/image.tar
         output_mapping: { image: ansible-image }
-      - get: ansible-image-version
-        params: { bump: patch }
-      - load_var: ansible-image-version
-        file: ansible-image-version/version
-      - put: ansible-image
-        params:
-          image: ansible-image/image.tar
-          version: ((.:ansible-image-version))
-          bump_aliases: true
-      - put: ansible-image-version
-        params: { file: ansible-image-version/version }
       - task: print-version-numbers
         image: ansible-image
         config:
@@ -47,6 +36,17 @@ jobs:
               - |
                 python --version
                 ansible-playbook --version
+      - get: ansible-image-version
+        params: { bump: patch }
+      - load_var: ansible-image-version
+        file: ansible-image-version/version
+      - put: ansible-image
+        params:
+          image: ansible-image/image.tar
+          version: ((.:ansible-image-version))
+          bump_aliases: true
+      - put: ansible-image-version
+        params: { file: ansible-image-version/version }
   - name: build-ginkgo-image
     plan:
       - in_parallel:
@@ -272,7 +272,8 @@ resources:
     source:
       <<: *dockerhub
       repository: python
-      tag: alpine
+      # Ansible's dataclasses patch does not work on Python 3.15
+      tag: 3.14-alpine
   - name: golang-image
     type: registry-image
     icon: docker
