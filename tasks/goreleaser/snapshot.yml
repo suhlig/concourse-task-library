@@ -8,6 +8,11 @@ params:
   GOOS: linux
   GOARCH: arm
   GOARM: 6
+  GOMODCACHE: /var/cache/go-mod
+  GOCACHE: /var/cache/go-build
+caches:
+  - path: /var/cache/go-mod
+  - path: /var/cache/go-build
 outputs: [ name: snapshot ]
 run:
   path: bash

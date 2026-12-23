@@ -9,6 +9,14 @@ image_resource:
 inputs:
   - name: source
 
+params:
+  GOMODCACHE: /var/cache/go-mod
+  GOCACHE: /var/cache/go-build
+
+caches:
+  - path: /var/cache/go-mod
+  - path: /var/cache/go-build
+
 run:
    dir: source
    path: ginkgo
