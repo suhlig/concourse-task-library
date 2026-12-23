@@ -3,6 +3,10 @@ image_resource:
   type: docker-image
   source:
     repository: uhligit/ansible
+caches:
+  # Galaxy installs roles and collections here; persists between builds of
+  # this task so unchanged roles are not downloaded again.
+  - path: /var/cache/ansible
 inputs:
   - name: lib
   - name: artifacts
@@ -16,5 +20,7 @@ params:
   EXTRA_VARS: {} # e.g. service_binary=artifacts/plaintweet
   PLAYBOOK_PATH: playbook # where to find {playbook,inventory,requirements}.yml and ansible.cfg
   PLAYBOOK_NAME: playbook.yml
+  # Seconds to reuse cached roles before fetching them again; 0 disables the cache.
+  ROLE_CACHE_MAX_AGE_SECONDS: 86400
 run:
   path: lib/tasks/ansible/deploy/task.zsh
