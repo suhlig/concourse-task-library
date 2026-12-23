@@ -19,6 +19,7 @@ run:
     rsync \
         --progress \
         --recursive \
+        --checksum \
         --delete \
         --rsh "ssh ${SSH_ARGS:?not set}" \
       "${source:?not set}" \
