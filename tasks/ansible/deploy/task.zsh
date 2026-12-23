@@ -13,6 +13,7 @@ main() {
 
 # Concourse mounts this path from the task cache declared in task.yml.
 ANSIBLE_CACHE_DIR=${ANSIBLE_CACHE_DIR:-/var/cache/ansible}
+TASK_DIR=${0:A:h}
 
 configure-ansible() {
   export ANSIBLE_CONFIG="$PLAYBOOK_PATH"/ansible.cfg
@@ -43,38 +44,11 @@ configure-extra-vars() {
   jinja2 -D pwd="$PWD" extra-variables.j2.yml -o extra-variables.yml
 }
 
-sha256() {
-  if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" | cut -d' ' -f1
-  else
-    shasum -a 256 "$1" | cut -d' ' -f1
-  fi
-}
-
 install-roles() {
-  local requirements="$PLAYBOOK_PATH"/requirements.yml
-  local stamp="$ANSIBLE_CACHE_DIR"/roles.stamp
-  local max_age=${ROLE_CACHE_MAX_AGE_SECONDS:-86400}
-  local checksum
-  checksum=$(sha256 "$requirements")
-
-  mkdir -p "$ANSIBLE_CACHE_DIR"/roles
-
-  if (( max_age > 0 )) && [ -f "$stamp" ]; then
-    local recorded_checksum recorded_time
-    recorded_checksum=$(sed -n 1p "$stamp")
-    recorded_time=$(sed -n 2p "$stamp")
-    if [[ "$recorded_checksum" == "$checksum" && "$recorded_time" == <-> ]] \
-        && (( $(date +%s) - recorded_time < max_age )); then
-      echo "Using cached Ansible roles (refreshed $(( $(date +%s) - recorded_time ))s ago)"
-      return
-    fi
-  fi
-
-  # roles_path keeps installed roles unless forced, even when requirements.yml
-  # or a branch changes; force so a refresh actually fetches the latest roles.
-  ansible-galaxy install --role-file "$requirements" --force
-  printf '%s\n%s\n' "$checksum" "$(date +%s)" > "$stamp"
+  python "$TASK_DIR"/install_roles.py \
+    --requirements "$PLAYBOOK_PATH"/requirements.yml \
+    --cache-dir "$ANSIBLE_CACHE_DIR" \
+    --max-age "${ROLE_CACHE_MAX_AGE_SECONDS:-86400}"
 }
 
 run-play() {

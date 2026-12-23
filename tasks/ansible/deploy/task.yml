@@ -20,7 +20,7 @@ params:
   EXTRA_VARS: {} # e.g. service_binary=artifacts/plaintweet
   PLAYBOOK_PATH: playbook # where to find {playbook,inventory,requirements}.yml and ansible.cfg
   PLAYBOOK_NAME: playbook.yml
-  # Seconds to reuse cached roles before fetching them again; 0 disables the cache.
+  # Seconds between upstream role checks; unchanged roles stay cached. 0 checks every run.
   ROLE_CACHE_MAX_AGE_SECONDS: 86400
 run:
   path: lib/tasks/ansible/deploy/task.zsh
