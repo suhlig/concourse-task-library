@@ -13,6 +13,7 @@ caches: # https://doc.rust-lang.org/cargo/guide/cargo-home.html#caching-the-carg
   - path: .cargo/registry/index/
   - path: .cargo/registry/cache/
   - path: .cargo/git/db/
+  - path: .rustup
   - path: source/target
 
 run:
@@ -21,6 +22,14 @@ run:
   args:
     - -c
     - |
+      set -euo pipefail
       export CARGO_HOME=$(readlink -f ../.cargo)
-      rustup component add clippy # TODO Create an image that already has the latest clippy
+      # Seed the cached toolchain from the image once, so component installs persist.
+      image_rustup="${RUSTUP_HOME:-/usr/local/rustup}"
+      export RUSTUP_HOME=$(readlink -f ../.rustup)
+      if [ ! -d "$RUSTUP_HOME/toolchains" ]; then
+        cp -a "$image_rustup"/. "$RUSTUP_HOME"/
+      fi
+      # TODO Create an image that already has the latest clippy
+      rustup component list --installed | grep -qx clippy || rustup component add clippy
       cargo clippy
